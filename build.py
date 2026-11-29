@@ -67,6 +67,25 @@ SEO_PAGES = {
     },
 }
 
+# Local buying intent for existing catalog categories. These describe catalog
+# listings, not confirmed stock or promises of delivery.
+LOCAL_CATEGORY_SEO = {
+    "lampu-pencahayaan": ("Lampu dan Pencahayaan", "lampu dan perlengkapan pencahayaan"),
+    "kabel-listrik": ("Kabel Listrik dan Kawat", "kabel listrik dan kawat"),
+    "saklar-stop-kontak": ("Saklar dan Stop Kontak", "saklar dan stop kontak"),
+    "proteksi-panel-listrik": ("Proteksi Listrik dan Panel", "MCB dan perlengkapan proteksi listrik serta panel"),
+    "aksesoris-instalasi-listrik": ("Aksesoris Instalasi Listrik", "aksesoris instalasi listrik"),
+    "extension-steker-adaptor": ("Extension, Steker dan Adaptor", "extension, steker dan adaptor"),
+    "kipas-ventilasi": ("Kipas dan Ventilasi", "kipas dan perlengkapan ventilasi"),
+    "kontrol-otomasi": ("Kontrol dan Otomasi Listrik", "perlengkapan kontrol dan otomasi listrik"),
+    "peralatan-rumah-tangga": ("Peralatan Rumah Tangga", "peralatan rumah tangga"),
+}
+for slug, (title, products) in LOCAL_CATEGORY_SEO.items():
+    SEO_PAGES[f"/kategori/{slug}/"] = {
+        "title": f"Jual {title} di Padang | Pratama",
+        "description": f"Cari {products} di katalog Pratama Padang. Lihat pilihan produk dan tanyakan harga serta ketersediaan melalui WhatsApp.",
+    }
+
 WHATSAPP_NUMBER = "62811666027"
 
 
@@ -230,8 +249,8 @@ def apply_commercial_landing_content(text, route):
         text = replace_once(
             text,
             "<p>Lebih dari 20 tahun melayani kebutuhan rumah, toko dan bisnis dengan 2.000+ SKU aktif serta berbagai brand terpercaya.</p>",
-            "<p>Pratama Sukses Mandiri melayani pembelian alat listrik langsung di Jl. Ujung Belakang Olo No. 14e, Padang. "
-            "Katalog online memuat sembilan kategori produk; stok dan harga terbaru dikonfirmasi admin lewat WhatsApp.</p>",
+            "<p>Pratama Sukses Mandiri menjual alat listrik di Padang untuk kebutuhan rumah, toko, dan proyek. "
+            "Kunjungi kami di Jl. Ujung Belakang Olo No. 14e; lihat sembilan kategori di katalog dan tanyakan harga serta ketersediaan melalui WhatsApp.</p>",
             f"{route} introduction",
         )
         text = replace_once(text, '<a class="btn btn-primary" href="/produk/">Cari Produk</a>', '<a class="btn btn-primary" href="/produk/">Lihat Katalog</a>', f"{route} catalog CTA")

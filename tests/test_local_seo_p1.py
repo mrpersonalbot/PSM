@@ -140,6 +140,23 @@ class LocalSeoRegressionTests(unittest.TestCase):
             )
             self.assertIn("untuk kebutuhan di Padang", html)
 
+    def test_local_purchase_intent_metadata_on_all_category_pages(self):
+        pages = sorted(self.dist.glob("kategori/*/index.html"))
+        self.assertEqual(len(pages), 9)
+        titles = set()
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            title = _search(r"<title>(.*?)</title>", html, re.S).group(1)
+            description = _search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            self.assertIn("Jual ", title)
+            self.assertIn("Padang", title)
+            self.assertIn("Padang", description)
+            self.assertIn("ketersediaan", description)
+            self.assertIn(f'{self.base}/kategori/{page.parent.name}/', html)
+            titles.add(title)
+        self.assertEqual(len(titles), 9)
+        self.assertIn("menjual alat listrik di Padang", self._page(PADANG))
+
     def test_local_page_does_not_promise_unverified_delivery(self):
         html = self._page(PADANG)
         main = _text(_search(r"<main.*?</main>", html, re.S).group(0)).casefold()
