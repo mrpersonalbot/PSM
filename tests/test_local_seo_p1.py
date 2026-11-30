@@ -157,6 +157,23 @@ class LocalSeoRegressionTests(unittest.TestCase):
         self.assertEqual(len(titles), 9)
         self.assertIn("menjual alat listrik di Padang", self._page(PADANG))
 
+    def test_category_copy_uses_catalog_terms_without_promising_stock(self):
+        expected = {
+            "kabel-listrik": ("NYA", "NYM", "NYY"),
+            "lampu-pencahayaan": ("LED", "downlight", "lampu sorot"),
+        }
+        for slug, terms in expected.items():
+            html = self._page(f"/kategori/{slug}/")
+            desc = _search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            main = _search(r"<main.*?</main>", html, re.S).group(0)
+            for term in terms:
+                self.assertIn(term, desc)
+                self.assertIn(term, main)
+        for page in self.dist.glob("kategori/*/index.html"):
+            html = page.read_text(encoding="utf-8")
+            self.assertNotIn("Kategori ini tersedia di toko", html)
+            self.assertIn("Tanyakan harga dan ketersediaan lewat WhatsApp", html)
+
     def test_local_page_does_not_promise_unverified_delivery(self):
         html = self._page(PADANG)
         main = _text(_search(r"<main.*?</main>", html, re.S).group(0)).casefold()
