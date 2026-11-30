@@ -775,6 +775,13 @@ if dist.exists() and human_css.exists():
                 )
                 text = text.replace('</main>', inquiry_section + '</main>', 1)
         text = apply_business_information(text)
+        if route_scope == "product-detail":
+            text = replace_once(
+                text,
+                "Data katalog saat ini bersumber dari database SKU internal. Spesifikasi teknis dan foto resmi akan ditambahkan dari katalog supplier sebelum peluncuran produksi. Untuk sementara, admin dapat membantu mengonfirmasi detail produk.",
+                "Untuk memastikan spesifikasi, varian, harga, dan ketersediaan produk, hubungi tim Pratama melalui WhatsApp dan sertakan nama produk atau SKU.",
+                f"{route} product information guidance",
+            )
         if route.startswith("/kategori/") and route.endswith("/"):
             slug = route[len("/kategori/"):-1]
             if slug in LOCAL_CATEGORY_SEO:
