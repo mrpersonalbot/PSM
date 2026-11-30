@@ -174,6 +174,36 @@ class LocalSeoRegressionTests(unittest.TestCase):
             self.assertNotIn("Kategori ini tersedia di toko", html)
             self.assertIn("Tanyakan harga dan ketersediaan lewat WhatsApp", html)
 
+    def test_related_products_remain_in_same_catalog_group(self):
+        products = json.loads(gzip.decompress(base64.b64decode(
+            (ROOT / "source/payload/products.gz.b64").read_text().strip()
+        )))
+        by_slug = {p["slug"]: p for p in products}
+        for slug, product in by_slug.items():
+            html = self._page(f"/produk/{slug}/")
+            section = re.search(r'<section class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">PRODUK TERKAIT</span>.*?</section>', html, re.S)
+            if not section:
+                continue
+            self.assertIn("Produk dalam kategori yang sama.", section.group(0))
+            targets = set(re.findall(r'href="/produk/([^/]+)/"', section.group(0)))
+            self.assertTrue(targets, slug)
+            self.assertLessEqual(len(targets), 4, slug)
+            for target in targets:
+                self.assertNotEqual(slug, target)
+                self.assertIn(target, by_slug)
+                self.assertEqual(product["categorySlug"], by_slug[target]["categorySlug"])
+                self.assertEqual(product["subcategory"], by_slug[target]["subcategory"])
+
+    def test_product_details_use_current_information_guidance(self):
+        pages = sorted(self.dist.glob("produk/*/index.html"))
+        self.assertTrue(pages)
+        for page in pages:
+            html = page.read_text(encoding="utf-8")
+            self.assertNotIn("sebelum peluncuran produksi", html, page)
+            self.assertIn("Untuk memastikan spesifikasi, varian, harga, dan ketersediaan produk", html, page)
+            self.assertIn("Tanya spesifikasi", html, page)
+            self.assertIn("https://wa.me/62811666027", html, page)
+
     def test_local_page_does_not_promise_unverified_delivery(self):
         html = self._page(PADANG)
         main = _text(_search(r"<main.*?</main>", html, re.S).group(0)).casefold()
