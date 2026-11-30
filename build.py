@@ -47,7 +47,7 @@ SEO_PAGES = {
     },
     "/toko-listrik-padang/": {
         "title": "Toko Listrik Padang untuk Rumah, Toko, dan Proyek | Pratama",
-        "description": "Toko listrik di Padang untuk kebutuhan rumah, toko retail, dan proyek. Lihat kategori, brand, alamat, jam buka, dan cara memesan lewat WhatsApp.",
+        "description": "Toko alat listrik di Padang untuk rumah, toko retail, dan proyek. Jelajahi kabel, lampu, MCB, saklar, serta tanyakan harga dan ketersediaan lewat WhatsApp.",
     },
     "/distributor-alat-listrik-sumbar/": {
         "title": "Distributor Alat Listrik Sumatera Barat | Supplier Toko dan Proyek",
@@ -70,8 +70,8 @@ SEO_PAGES = {
 # Local buying intent for existing catalog categories. These describe catalog
 # listings, not confirmed stock or promises of delivery.
 LOCAL_CATEGORY_SEO = {
-    "lampu-pencahayaan": ("Lampu dan Pencahayaan", "lampu dan perlengkapan pencahayaan"),
-    "kabel-listrik": ("Kabel Listrik dan Kawat", "kabel listrik dan kawat"),
+    "lampu-pencahayaan": ("Lampu dan Pencahayaan", "lampu LED, downlight dan lampu sorot"),
+    "kabel-listrik": ("Kabel Listrik dan Kawat", "kabel listrik NYA, NYM dan NYY"),
     "saklar-stop-kontak": ("Saklar dan Stop Kontak", "saklar dan stop kontak"),
     "proteksi-panel-listrik": ("Proteksi Listrik dan Panel", "MCB dan perlengkapan proteksi listrik serta panel"),
     "aksesoris-instalasi-listrik": ("Aksesoris Instalasi Listrik", "aksesoris instalasi listrik"),
@@ -775,6 +775,16 @@ if dist.exists() and human_css.exists():
                 )
                 text = text.replace('</main>', inquiry_section + '</main>', 1)
         text = apply_business_information(text)
+        if route.startswith("/kategori/") and route.endswith("/"):
+            slug = route[len("/kategori/"):-1]
+            if slug in LOCAL_CATEGORY_SEO:
+                _, product_examples = LOCAL_CATEGORY_SEO[slug]
+                text = replace_once(
+                    text,
+                    "Kategori ini tersedia di toko Jl. Ujung Belakang Olo No. 14e, Padang. Konfirmasi stok lewat WhatsApp agar barang disiapkan sebelum Anda datang.",
+                    f"Lihat {escape(product_examples)} di katalog Pratama Padang. Tanyakan harga dan ketersediaan lewat WhatsApp sebelum berkunjung ke Jl. Ujung Belakang Olo No. 14e.",
+                    f"{route} category availability advice",
+                )
         text = apply_commercial_landing_content(text, route)
         html_path.write_text(text, encoding="utf-8")
 

@@ -108,7 +108,7 @@ def _schema_nodes_excluding_products(value):
 COMMERCIAL_PAGES = {
     "/toko-listrik-padang/": {
         "title": "Toko Listrik Padang untuk Rumah, Toko, dan Proyek | Pratama",
-        "description": "Toko listrik di Padang untuk kebutuhan rumah, toko retail, dan proyek. Lihat kategori, brand, alamat, jam buka, dan cara memesan lewat WhatsApp.",
+        "description": "Toko alat listrik di Padang untuk rumah, toko retail, dan proyek. Jelajahi kabel, lampu, MCB, saklar, serta tanyakan harga dan ketersediaan lewat WhatsApp.",
         "whatsapp_hint": "kebutuhan rumah di Padang",
     },
     "/distributor-alat-listrik-sumbar/": {
