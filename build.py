@@ -75,7 +75,7 @@ LOCAL_CATEGORY_SEO = {
     "saklar-stop-kontak": ("Saklar dan Stop Kontak", "saklar dan stop kontak"),
     "proteksi-panel-listrik": ("Proteksi Listrik dan Panel", "MCB dan perlengkapan proteksi listrik serta panel"),
     "aksesoris-instalasi-listrik": ("Aksesoris Instalasi Listrik", "aksesoris instalasi listrik"),
-    "extension-steker-adaptor": ("Extension, Steker dan Adaptor", "extension, steker dan adaptor"),
+    "extension-steker-adaptor": ("Multicord, Extension, Steker dan Adaptor", "multicord, extension, steker dan adaptor"),
     "kipas-ventilasi": ("Kipas dan Ventilasi", "kipas dan perlengkapan ventilasi"),
     "kontrol-otomasi": ("Kontrol dan Otomasi Listrik", "perlengkapan kontrol dan otomasi listrik"),
     "peralatan-rumah-tangga": ("Peralatan Rumah Tangga", "peralatan rumah tangga"),
@@ -322,7 +322,17 @@ def apply_commercial_landing_content(text, route):
             'dikonfirmasi admin, pesanan dapat diambil di toko pada jam operasional.</p></details>'
             '</div></div></section>'
         )
-        text = replace_once(text, "</main>", local_faq + "</main>", f"{route} FAQ")
+        shopping_guide = (
+            '<section class="section commercial-section local-shopping-guide"><div class="container">'
+            '<h2>Siapkan kebutuhan sebelum memilih</h2>'
+            '<p>Untuk <a href="/kategori/kabel-listrik/">kabel listrik</a>, catat jenis, ukuran dan panjang yang dibutuhkan; '
+            'konsultasikan pilihan dengan teknisi listrik.</p>'
+            '<p>Untuk <a href="/kategori/saklar-stop-kontak/">saklar dan stop kontak</a>, periksa jenis pemasangan dan jumlah titik.</p>'
+            '<p>Untuk <a href="/kategori/extension-steker-adaptor/">steker dan multicord</a>, periksa jenis steker, jumlah lubang dan panjang kabel yang dibutuhkan.</p>'
+            '<p>Sebutkan nama produk atau SKU kepada admin untuk menanyakan harga dan ketersediaan.</p>'
+            '</div></section>'
+        )
+        text = replace_once(text, "</main>", shopping_guide + local_faq + "</main>", f"{route} FAQ")
         return text
 
     if route == "/distributor-alat-listrik-sumbar/":
@@ -805,6 +815,27 @@ if dist.exists() and human_css.exists():
                     f"Lihat {escape(product_examples)} di katalog Pratama Padang. {escape(CATEGORY_BUYER_GUIDANCE[slug])} Tanyakan harga dan ketersediaan lewat WhatsApp sebelum berkunjung ke Jl. Ujung Belakang Olo No. 14e.",
                     f"{route} category availability advice",
                 )
+            if slug == "extension-steker-adaptor":
+                multicord_slugs = (
+                    "multicord-5-lbg-3m-va5205e-visalux",
+                    "multicord-5-lbg-2m-vek5205e-mozart-visalux",
+                    "multicord-neutron-3lb-vek5203e-2m-visalux",
+                    "multicord-5lb-2m-supreme-vek5205e-sup-p10a-visalux",
+                )
+                records = {product["slug"]: product for product in source_products}
+                if any(slug not in records or records[slug]["categorySlug"] != "extension-steker-adaptor" for slug in multicord_slugs):
+                    raise RuntimeError("Multicord guide requires its verified category catalog records")
+                links = ''.join(
+                    f'<li><a href="{escape(records[slug]["url"], quote=True)}">{escape(records[slug]["name"])}</a></li>'
+                    for slug in multicord_slugs
+                )
+                guide = (
+                    '<section class="section commercial-section multicord-guide"><div class="container">'
+                    '<h2>Multicord di katalog</h2><p>Bandingkan jumlah lubang dan panjang kabel sesuai kebutuhan. '
+                    'Tanyakan harga dan ketersediaan kepada admin sebelum membeli.</p><ul>'
+                    + links + '</ul></div></section>'
+                )
+                text = replace_once(text, '</main>', guide + '</main>', f"{route} multicord guide")
         text = apply_commercial_landing_content(text, route)
         html_path.write_text(text, encoding="utf-8")
 

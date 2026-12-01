@@ -116,6 +116,44 @@ class LocalSeoRegressionTests(unittest.TestCase):
             self.assertIn('Tanyakan harga dan ketersediaan lewat WhatsApp', main)
             self.assertNotIn('class="product-visual"', main)
 
+    def test_local_shopping_guidance_has_contextual_category_links(self):
+        html = self._page(PADANG)
+        block = _search(r'<section class="section commercial-section local-shopping-guide">(.*?)</section>', html, re.S).group(1)
+        for route, terms in {
+            '/kategori/kabel-listrik/': ('kabel', 'jenis', 'ukuran', 'panjang'),
+            '/kategori/saklar-stop-kontak/': ('saklar', 'stop kontak', 'pemasangan', 'titik'),
+            '/kategori/extension-steker-adaptor/': ('steker', 'lubang', 'panjang kabel'),
+        }.items():
+            self.assertIn(f'href="{route}"', block)
+            self.assertTrue((self.dist / route.strip('/') / 'index.html').is_file())
+            for term in terms:
+                self.assertIn(term, _text(block).lower())
+        self.assertIn('teknisi listrik', _text(block).lower())
+
+    def test_multicord_metadata_and_exact_catalog_links(self):
+        route = '/kategori/extension-steker-adaptor/'
+        html = self._page(route)
+        self.assertIn('multicord', _search(r'<title>(.*?)</title>', html, re.S).group(1).lower())
+        self.assertIn('multicord', _search(r'<meta name="description" content="([^"]+)"', html).group(1).lower())
+        block = _search(r'<section class="section commercial-section multicord-guide">(.*?)</section>', html, re.S).group(1)
+        expected = {
+            'multicord-5-lbg-3m-va5205e-visalux',
+            'multicord-5-lbg-2m-vek5205e-mozart-visalux',
+            'multicord-neutron-3lb-vek5203e-2m-visalux',
+            'multicord-5lb-2m-supreme-vek5205e-sup-p10a-visalux',
+        }
+        links = re.findall(r'href="/produk/([^/]+)/"', block)
+        self.assertEqual(len(links), 4)
+        self.assertEqual(set(links), expected)
+        products = json.loads(gzip.decompress(base64.b64decode((ROOT / 'source/payload/products.gz.b64').read_text().strip())))
+        records = {p['slug']: p for p in products}
+        for slug in expected:
+            self.assertIn(slug, records)
+            self.assertIn(records[slug]['name'], block)
+            self.assertTrue((self.dist / 'produk' / slug / 'index.html').is_file())
+        self.assertIn('ketersediaan', _text(block).lower())
+        self.assertNotIn('<img', block)
+
     def test_footer_links_to_local_page_without_touching_main_navigation(self):
         for page in self.pages:
             html = page.read_text(encoding="utf-8")
