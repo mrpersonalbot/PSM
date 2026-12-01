@@ -80,6 +80,17 @@ LOCAL_CATEGORY_SEO = {
     "kontrol-otomasi": ("Kontrol dan Otomasi Listrik", "perlengkapan kontrol dan otomasi listrik"),
     "peralatan-rumah-tangga": ("Peralatan Rumah Tangga", "peralatan rumah tangga"),
 }
+CATEGORY_BUYER_GUIDANCE = {
+    "lampu-pencahayaan": "Untuk lampu, perhatikan daya dan warna cahaya yang dibutuhkan.",
+    "kabel-listrik": "Sampaikan jenis, ukuran dan panjang kabel yang dibutuhkan; konsultasikan pemilihan dengan teknisi listrik.",
+    "saklar-stop-kontak": "Periksa jenis pemasangan dan jumlah titik yang dibutuhkan.",
+    "proteksi-panel-listrik": "Untuk MCB, sampaikan jumlah pole dan arus yang dibutuhkan; konsultasikan pilihan dengan teknisi listrik.",
+    "aksesoris-instalasi-listrik": "Untuk konektor atau skun, periksa jenis dan ukuran kabel yang akan digunakan.",
+    "extension-steker-adaptor": "Untuk multicord, periksa jumlah lubang dan panjang kabel yang dibutuhkan.",
+    "kipas-ventilasi": "Sampaikan jenis dan ukuran kipas yang dibutuhkan serta lokasi pemasangannya.",
+    "kontrol-otomasi": "Sampaikan jenis komponen dan kebutuhan kontrol; konsultasikan kecocokan dengan teknisi listrik.",
+    "peralatan-rumah-tangga": "Sebutkan jenis dan model produk yang dicari, misalnya raket nyamuk atau blender.",
+}
 for slug, (title, products) in LOCAL_CATEGORY_SEO.items():
     SEO_PAGES[f"/kategori/{slug}/"] = {
         "title": f"Jual {title} di Padang | Pratama",
@@ -606,7 +617,9 @@ if dist.exists() and human_css.exists():
             "/jadi-mitra-retailer/",
         }
         cache_key = (
-            "pratama-commercial-pages-2"
+            "pratama-category-links-1"
+            if route == "/"
+            else "pratama-commercial-pages-2"
             if route in commercial_routes
             else "pratama-product-detail-1"
             if route_scope == "product-detail"
@@ -789,7 +802,7 @@ if dist.exists() and human_css.exists():
                 text = replace_once(
                     text,
                     "Kategori ini tersedia di toko Jl. Ujung Belakang Olo No. 14e, Padang. Konfirmasi stok lewat WhatsApp agar barang disiapkan sebelum Anda datang.",
-                    f"Lihat {escape(product_examples)} di katalog Pratama Padang. Tanyakan harga dan ketersediaan lewat WhatsApp sebelum berkunjung ke Jl. Ujung Belakang Olo No. 14e.",
+                    f"Lihat {escape(product_examples)} di katalog Pratama Padang. {escape(CATEGORY_BUYER_GUIDANCE[slug])} Tanyakan harga dan ketersediaan lewat WhatsApp sebelum berkunjung ke Jl. Ujung Belakang Olo No. 14e.",
                     f"{route} category availability advice",
                 )
         text = apply_commercial_landing_content(text, route)
@@ -869,8 +882,7 @@ if dist.exists() and human_css.exists():
             f'<a class="btn btn-primary" href="{whatsapp_product}">Tanya Produk</a>',
         )
 
-        # Category cards now ask via WhatsApp with the selected category in
-        # the prefilled message instead of opening the catalog route.
+        # Preserve category navigation and provide a separate inquiry per card.
         category_messages = {
             "lampu-pencahayaan": "Lampu & Pencahayaan",
             "saklar-stop-kontak": "Saklar & Stop Kontak",
@@ -889,14 +901,16 @@ if dist.exists() and human_css.exists():
             href = 'https://wa.me/62811666027?text=' + quote(
                 f"Halo Pratama, saya ingin menanyakan kategori {category}."
             )
-            body = body.replace("Lihat produk →", "Tanya Produk →")
-            return f'<a class="category-card" href="{href}">{body}</a>'
-        text = re.sub(
+            return (f'<div class="category-card-group"><a class="category-card" href="/kategori/{slug}/">{body}</a>'
+                    f'<a class="category-inquiry" href="{href}">Tanya {escape(category)} via WhatsApp →</a></div>')
+        text, category_count = re.subn(
             r'<a class="category-card" href="/kategori/([^/]+)/">(.*?)</a>',
             category_card,
             text,
             flags=re.S,
         )
+        if category_count != len(category_messages):
+            raise RuntimeError(f"Expected {len(category_messages)} homepage category cards, found {category_count}")
 
         # A concise, visible local-service section supports the search intent of
         # retail stores, direct buyers, and project procurement without hiding

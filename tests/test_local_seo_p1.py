@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +74,47 @@ class LocalSeoRegressionTests(unittest.TestCase):
         rel = route.strip("/")
         path = self.dist / rel / "index.html" if rel else self.dist / "index.html"
         return path.read_text(encoding="utf-8")
+
+    def test_home_category_cards_have_separate_canonical_and_inquiry_links(self):
+        html = self._page("/")
+        self.assertIn('/assets/human-touch.css?v=pratama-category-links-1', html)
+        grid = _search(r'<div class="category-grid">(.*?)</div></div></section>', html, re.S).group(1)
+        cards = re.findall(r'<a class="category-card" href="([^"]+)">(.*?)</a>\s*<a class="category-inquiry" href="([^"]+)">([^<]+)</a>', grid, re.S)
+        expected = {
+            "lampu-pencahayaan": "Lampu & Pencahayaan", "saklar-stop-kontak": "Saklar & Stop Kontak",
+            "kabel-listrik": "Kabel & Kawat", "proteksi-panel-listrik": "Proteksi Listrik",
+            "aksesoris-instalasi-listrik": "Aksesoris Instalasi", "extension-steker-adaptor": "Extension & Steker",
+            "kipas-ventilasi": "Kipas & Ventilasi", "kontrol-otomasi": "Kontrol & Otomasi",
+        }
+        self.assertEqual(len(cards), len(expected))
+        seen = set()
+        for href, body, inquiry, label in cards:
+            slug = href.removeprefix('/kategori/').removesuffix('/')
+            self.assertIn(slug, expected)
+            seen.add(slug)
+            self.assertIn("Lihat produk", body)
+            self.assertIn("Tanya", label)
+            self.assertIn(f'<link rel="canonical" href="{self.base}{href}">', self._page(href))
+            parsed = urlparse(inquiry)
+            self.assertEqual(parsed.netloc, 'wa.me')
+            self.assertEqual(parsed.path, '/62811666027')
+            self.assertEqual(parse_qs(parsed.query)['text'], [f'Halo Pratama, saya ingin menanyakan kategori {expected[slug]}.'])
+        self.assertEqual(seen, set(expected))
+
+    def test_all_category_pages_offer_distinct_buyer_guidance(self):
+        guidance = {
+            'lampu-pencahayaan': 'daya dan warna cahaya', 'kabel-listrik': 'jenis, ukuran dan panjang',
+            'saklar-stop-kontak': 'jenis pemasangan dan jumlah titik', 'proteksi-panel-listrik': 'jumlah pole dan arus',
+            'aksesoris-instalasi-listrik': 'jenis dan ukuran kabel', 'extension-steker-adaptor': 'jumlah lubang dan panjang kabel',
+            'kipas-ventilasi': 'jenis dan ukuran kipas', 'kontrol-otomasi': 'jenis komponen dan kebutuhan kontrol',
+            'peralatan-rumah-tangga': 'jenis dan model produk',
+        }
+        for slug, advice in guidance.items():
+            html = self._page(f'/kategori/{slug}/')
+            main = _search(r'<main.*?</main>', html, re.S).group(0)
+            self.assertIn(advice, main, slug)
+            self.assertIn('Tanyakan harga dan ketersediaan lewat WhatsApp', main)
+            self.assertNotIn('class="product-visual"', main)
 
     def test_footer_links_to_local_page_without_touching_main_navigation(self):
         for page in self.pages:
