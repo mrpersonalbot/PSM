@@ -310,6 +310,10 @@ h1,h2,.section-head h2,.audience-card h2,.retailer-band h2,.local-grid h2,.produ
 .audience-card.retailer:after{content:"kami biasa bantu toko mulai dari 1 karton";max-width:170px;text-align:right}
 
 .category-grid{background:transparent;gap:14px}
+.category-card-group{display:flex;flex-direction:column;min-width:0}
+.category-card-group .category-card{flex:1}
+.category-inquiry{display:inline-block;padding:12px 4px;color:#0a498b;font-weight:700}
+.category-inquiry:focus-visible{outline:2px solid #0a498b;outline-offset:2px}
 .category-card{
   border:1px solid #ddd2c4;
   border-radius:12px;
