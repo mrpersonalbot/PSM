@@ -116,6 +116,39 @@ class LocalSeoRegressionTests(unittest.TestCase):
             self.assertIn('Tanyakan harga dan ketersediaan lewat WhatsApp', main)
             self.assertNotIn('class="product-visual"', main)
 
+    def test_local_category_examples_and_inquiry_match_catalog(self):
+        html = self._page(PADANG)
+        block = _search(r'<section class="section commercial-section local-categories">(.*?)</section>', html, re.S).group(1)
+        nav = _search(r'<nav aria-label="Kategori produk">(.*?)</nav>', block, re.S).group(1)
+        links = re.findall(r'<a href="(/kategori/[^/]+/)">(.*?)</a>', nav, re.S)
+        self.assertEqual(len(links), 9)
+        self.assertEqual(len({href for href, _ in links}), 9)
+        records = json.loads(gzip.decompress(base64.b64decode(
+            (ROOT / 'source/payload/products.gz.b64').read_text().strip()
+        )))
+        examples = {
+            'lampu-pencahayaan': ('lampu LED', 'downlight', 'lampu sorot'),
+            'kabel-listrik': ('NYA', 'NYM', 'NYY'),
+            'proteksi-panel-listrik': ('MCB', 'MCCB', 'box MCB'),
+        }
+        by_route = dict(links)
+        for slug, terms in examples.items():
+            label = _text(by_route[f'/kategori/{slug}/']).lower()
+            for term in terms:
+                self.assertIn(term.lower(), label)
+                self.assertTrue(any(term.lower() in p['name'].lower() and p['categorySlug'] == slug for p in records), (slug, term))
+        self.assertIn('harga dan ketersediaan', _text(html).lower())
+        ctas = re.findall(r'<a class="(?:btn btn-secondary|text-link)" href="([^"]+)">Tanya(?:kan)? [Pp]roduk via WhatsApp</a>', html)
+        self.assertEqual(len(ctas), 2)
+        for href in ctas:
+            parsed = urlparse(href)
+            self.assertEqual((parsed.netloc, parsed.path), ('wa.me', '/62811666027'))
+            message = parse_qs(parsed.query)['text'][0]
+            self.assertIn('Produk atau SKU:', message)
+            self.assertIn('Jumlah:', message)
+            self.assertIn('harga dan ketersediaan', message)
+            self.assertNotIn('kebutuhan rumah', message.lower())
+
     def test_local_shopping_guidance_has_contextual_category_links(self):
         html = self._page(PADANG)
         block = _search(r'<section class="section commercial-section local-shopping-guide">(.*?)</section>', html, re.S).group(1)

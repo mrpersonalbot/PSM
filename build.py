@@ -248,9 +248,19 @@ def apply_commercial_landing_content(text, route):
 
     if route == "/toko-listrik-padang/":
         local_wa = commercial_whatsapp_url(
-            "Halo Pratama, saya ingin bertanya tentang produk untuk kebutuhan rumah di Padang. "
+            "Halo Pratama, saya ingin bertanya tentang produk alat listrik di Padang. "
             "Produk atau SKU: ____. Jumlah: ____. Mohon informasi harga dan ketersediaan."
         )
+        local_category_links = category_links
+        for label, examples in (
+            ("Lampu &amp; Pencahayaan", "lampu LED, downlight, lampu sorot"),
+            ("Kabel &amp; Kawat", "NYA, NYM, NYY"),
+            ("Proteksi Listrik &amp; Panel", "MCB, MCCB, box MCB"),
+        ):
+            local_category_links = replace_once(
+                local_category_links, f">{label}</a>", f">{label} ({examples})</a>",
+                f"{route} {label} category label",
+            )
         text = replace_once(
             text,
             "<h1>Toko alat listrik lengkap di Padang.</h1>",
@@ -279,7 +289,7 @@ def apply_commercial_landing_content(text, route):
             '<p>Sembilan kategori tersedia di katalog. Sebutkan nama produk, SKU, atau kirim foto barang '
             'saat menghubungi admin agar pengecekan lebih cepat.</p>'
             '</div><a class="text-link" href="/produk/">Semua produk →</a></div>'
-            + category_links
+            + local_category_links
             + brand_links
             + '<p class="commercial-crosslink">Belanja untuk toko atau proyek? '
             '<a href="/distributor-alat-listrik-sumbar/">Lihat informasi pengadaan B2B</a>. '
