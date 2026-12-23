@@ -109,7 +109,7 @@ COMMERCIAL_PAGES = {
     "/toko-listrik-padang/": {
         "title": "Toko Listrik Padang untuk Rumah, Toko, dan Proyek | Pratama",
         "description": "Toko alat listrik di Padang untuk rumah, toko retail, dan proyek. Jelajahi kabel, lampu, MCB, saklar, serta tanyakan harga dan ketersediaan lewat WhatsApp.",
-        "whatsapp_hint": "kebutuhan rumah di Padang",
+        "whatsapp_hint": "produk alat listrik di Padang",
     },
     "/distributor-alat-listrik-sumbar/": {
         "title": "Distributor Alat Listrik Sumatera Barat | Supplier Toko dan Proyek",
