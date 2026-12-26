@@ -38,8 +38,8 @@ OLD_PUBLIC_BRAND_RE = re.compile(r"\bPratama Electrical Supply\b", re.I)
 SEO_SITE_URL = os.environ.get("SITE_URL", "https://pratamasuksesmandiri.com").rstrip("/")
 SEO_PAGES = {
     "/": {
-        "title": "Supplier & Toko Alat Listrik Padang | Retail & Proyek | Pratama",
-        "description": "Supplier alat listrik di Padang untuk toko retail, kebutuhan rumah, dan proyek. Tanya stok, harga grosir, kabel, lampu, MCB, saklar, dan kebutuhan listrik di Sumatera Barat.",
+        "title": "Toko Listrik Padang | Jual Alat Listrik & Kabel - Pratama Sukses Mandiri",
+        "description": "Cari kabel, lampu LED, MCB, saklar dan stop kontak di Pratama Sukses Mandiri, Padang. Cek harga dan stok lewat WhatsApp sebelum datang ke toko.",
     },
     "/produk/": {
         "title": "Katalog Alat Listrik untuk Retail & Proyek | Pratama Padang",
@@ -193,6 +193,19 @@ def replace_commercial_block(text, pattern, replacement, route, label):
     if count != 1:
         raise RuntimeError(f"Expected one {label} block on {route}, found {count}")
     return updated
+
+
+BUYER_EXAMPLES = {
+    "kabel-listrik": ("kabel-nya-1-5-x-50m-merah-cosmic", "Kabel NYA Cosmic 1,5 × 50 m merah", "panjang per rol"),
+    "lampu-pencahayaan": ("led-avatar-6w-6500k-ecoking", "LED Avatar Ecoking 6 W 6500 K", "daya dan warna cahaya"),
+    "proteksi-panel-listrik": ("mcb-easy9-1p-c-10a-ez9f54110-schneider", "MCB Schneider Easy9 1P C 10 A", "kode dan arus nominal sesuai spesifikasi instalasi"),
+    "saklar-stop-kontak": ("saklar-seri-1w-10a-vse3021-visalux", "Saklar seri Visalux VSE3021", "seri dan jenis pemasangan"),
+}
+
+
+def example_link(category):
+    slug, label, _ = BUYER_EXAMPLES[category]
+    return f'<a href="/produk/{slug}/"><u>{escape(label)}</u></a>'
 
 
 def commercial_whatsapp_url(message):
@@ -380,6 +393,9 @@ def apply_commercial_landing_content(text, route):
             '<p>Lihat katalog untuk nama produk dan SKU, lalu sebutkan jumlahnya saat meminta penawaran.</p></div>'
             '<a class="text-link" href="/produk/">Lihat katalog →</a></div>'
             + category_links
+            + '<p class="commercial-crosslink">Contoh untuk daftar permintaan: '
+            + "; ".join(example_link(category) for category in BUYER_EXAMPLES)
+            + '. Cantumkan jumlah dan satuan untuk setiap item.</p>'
             + '<p class="commercial-crosslink">Mencari informasi untuk membuka atau mengembangkan toko retail? '
             '<a href="/jadi-mitra-retailer/">Lihat halaman kemitraan Pratama Mitra</a>. '
             'Untuk pembelian satuan dan kunjungan toko, buka <a href="/toko-listrik-padang/">toko listrik Padang</a>.</p>'
@@ -825,6 +841,15 @@ if dist.exists() and human_css.exists():
                     f"Lihat {escape(product_examples)} di katalog Pratama Padang. {escape(CATEGORY_BUYER_GUIDANCE[slug])} Tanyakan harga dan ketersediaan lewat WhatsApp sebelum berkunjung ke Jl. Ujung Belakang Olo No. 14e.",
                     f"{route} category availability advice",
                 )
+            if slug in BUYER_EXAMPLES:
+                product_slug, _, detail = BUYER_EXAMPLES[slug]
+                if not any(p["slug"] == product_slug and p["categorySlug"] == slug for p in source_products):
+                    raise ValueError(f"Invalid catalog example for {route}: {product_slug}")
+                text = replace_once(
+                    text, '</p><div class="hero-actions">',
+                    f' Contoh: {example_link(slug)}. Saat memesan, sebutkan {detail}.</p><div class="hero-actions">',
+                    f"{route} catalog example",
+                )
             if slug == "extension-steker-adaptor":
                 multicord_slugs = (
                     "multicord-5-lbg-3m-va5205e-visalux",
@@ -859,7 +884,14 @@ if dist.exists() and human_css.exists():
         text = text.replace('<body class="">', '<body class="homepage">', 1)
         replacements = {
             "PRATAMA / 001 · PADANG, SUMATERA BARAT": "Dari Padang · tumbuh bersama pelanggan selama lebih dari 20 tahun",
-            "Lebih dari 1.000 SKU untuk rumah, toko dan bisnis. Belanja retail di Padang atau bergabung sebagai retailer Pratama Mitra di Sumatera Barat.": "Dari lampu sampai MCB, kami sudah lebih dari dua dekade membantu pelanggan menemukan barang yang mereka butuhkan. Belanja untuk rumah, atau ngobrol dengan tim kami kalau Anda punya toko.",
+            "Lebih dari 1.000 SKU untuk rumah, toko dan bisnis. Belanja retail di Padang atau bergabung sebagai retailer Pratama Mitra di Sumatera Barat.": (
+                'Belanja di <a href="/toko-listrik-padang/"><u>toko Pratama Sukses Mandiri di Padang</u></a>? '
+                'Pilih <a href="/kategori/kabel-listrik/"><u>kabel</u></a>, '
+                '<a href="/kategori/lampu-pencahayaan/"><u>lampu LED</u></a>, '
+                '<a href="/kategori/proteksi-panel-listrik/"><u>MCB</u></a> atau '
+                '<a href="/kategori/saklar-stop-kontak/"><u>saklar dan stop kontak</u></a>. '
+                'Kirim tipe dan jumlah lewat WhatsApp untuk mengecek harga dan stok.'
+            ),
             "PRODUCT FINDER": "BANTU CARI PRODUK",
             "PADANG · SUMBAR": "TANYA TIM KAMI",
             "Apa yang sedang Anda cari?": "Cari barangnya. Kalau ragu, tanya kami.",

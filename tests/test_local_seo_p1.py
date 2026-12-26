@@ -75,6 +75,26 @@ class LocalSeoRegressionTests(unittest.TestCase):
         path = self.dist / rel / "index.html" if rel else self.dist / "index.html"
         return path.read_text(encoding="utf-8")
 
+    def test_buyer_discovery(self):
+        home = self._page('/')
+        title = 'Toko Listrik Padang | Jual Alat Listrik &amp; Kabel - Pratama Sukses Mandiri'
+        self.assertTrue(f'<title>{title}</title>' in home)
+        for key in ('og:title', 'twitter:title'):
+            self.assertTrue(f'{key}" content="{title}"' in home)
+        intro = home.split('</h1>', 1)[1].split('</p>', 1)[0]
+        self.assertIn('/toko-listrik-padang/', intro)
+        procurement = self._page('/distributor-alat-listrik-sumbar/').split('procurement-section')[1].split('</section>')[0]
+        for slug in ('kabel-listrik', 'lampu-pencahayaan', 'proteksi-panel-listrik', 'saklar-stop-kontak'):
+            route = f'/kategori/{slug}/'
+            self.assertIn(route, intro)
+            page = self._page(route)
+            lead, listing = page.split('</h1>', 1)[1].split('</p>', 1)
+            links = re.findall(r'href="(/produk/[^/]+/)"', lead)
+            self.assertTrue(links, slug)
+            for link in links:
+                self.assertTrue(link in listing and link in procurement, link)
+                self._page(link)
+
     def test_home_category_cards_have_separate_canonical_and_inquiry_links(self):
         html = self._page("/")
         self.assertIn('/assets/human-touch.css?v=pratama-category-links-1', html)
